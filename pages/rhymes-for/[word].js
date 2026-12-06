@@ -116,7 +116,7 @@ export default function RhymesForWord({ word, content, existingWords }) {
             "name": f.q,
             "acceptedAnswer": { "@type": "Answer", "text": f.a }
           }))
-        })}} />
+        }).replace(/</g, '\\u003c') }} />
       </Head>
 
       <SiteNav />

@@ -1,5 +1,8 @@
 // pages/api/commit-words.js
 export default async function handler(req, res) {
+  // Owner-only tool: never available on the public site (production or preview).
+  // It answers "not found" before reading the request or contacting GitHub or Anthropic.
+  if (process.env.NODE_ENV !== 'development') return res.status(404).json({ error: 'Not found' })
   if (req.method !== 'POST') return res.status(405).end()
 
   const { content } = req.body

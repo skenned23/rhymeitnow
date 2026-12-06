@@ -1,8 +1,20 @@
 // pages/api/suno-prompt.js
+// Refuse oversized request bodies before they are read.
+export const config = { api: { bodyParser: { sizeLimit: '48kb' } } }
+
+// Input checks: a value must be plain text within a sensible length, or the request is refused
+// with a 400 before any AI call is made.
+const isText = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max
+const isOptionalText = (v, max) => v === undefined || v === null || (typeof v === 'string' && v.length <= max)
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-  const { lyrics, style, mood, vocals } = req.body
+  const { lyrics, style, mood, vocals } = req.body || {}
   if (!lyrics) return res.status(400).json({ error: 'Lyrics are required' })
+  if (!isText(lyrics, 12000)) return res.status(400).json({ error: 'Lyrics must be text of a reasonable length' })
+  if (!isOptionalText(style, 60) || !isOptionalText(mood, 60) || !isOptionalText(vocals, 60)) {
+    return res.status(400).json({ error: 'Invalid style, mood or vocals' })
+  }
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) return res.status(500).json({ error: 'API key not configured' })
 

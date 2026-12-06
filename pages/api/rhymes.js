@@ -1,12 +1,18 @@
 // pages/api/rhymes.js
 // This runs on the SERVER — your Anthropic API key is never exposed to users
+// Refuse oversized request bodies before they are read.
+export const config = { api: { bodyParser: { sizeLimit: '16kb' } } }
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' })
   }
-  const { word } = req.body
-  if (!word || typeof word !== 'string') {
+  const { word } = req.body || {}
+  if (!word || typeof word !== 'string' || !word.trim()) {
     return res.status(400).json({ error: 'Word is required' })
+  }
+  if (word.length > 80) {
+    return res.status(400).json({ error: 'Word is too long' })
   }
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) {

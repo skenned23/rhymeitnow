@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import Head from 'next/head'
 
+// Owner-only page: it exists only when the site runs on the owner's computer (npm run dev).
+// On the public site (production or preview) it answers "not found".
+export async function getServerSideProps() {
+  if (process.env.NODE_ENV !== 'development') return { notFound: true }
+  return { props: {} }
+}
+
 const HIGH_TRAFFIC = ['gold', 'war', 'peace', 'stars', 'road', 'broken', 'hot', 'wild', 'run', 'math', 'blood', 'glory', 'faith', 'rise', 'fall', 'stone', 'sky', 'grace', 'shadow', 'stray']
 
 const SYSTEM_PROMPT = `You are a rhyme content expert generating structured JSON for an SEO rhyming dictionary site called RhymeItNow. 

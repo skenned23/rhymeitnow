@@ -1,8 +1,28 @@
 // pages/api/poetry.js
+// Refuse oversized request bodies before they are read.
+export const config = { api: { bodyParser: { sizeLimit: '256kb' } } }
+
+// Input checks: a value must be plain text within a sensible length, or the request is refused
+// with a 400 before any AI call is made.
+const isText = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max
+const isOptionalText = (v, max) => v === undefined || v === null || (typeof v === 'string' && v.length <= max)
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-  const { line, style, tone, stanzas, previousLines, titleOnly } = req.body
+  const { line, style, tone, stanzas, previousLines, titleOnly } = req.body || {}
   if (!line) return res.status(400).json({ error: 'Line is required' })
+  // The title request sends a whole generated verse; a normal request sends one opening line.
+  if (!isText(line, titleOnly ? 8000 : 1500)) return res.status(400).json({ error: 'Line must be text of a reasonable length' })
+  if (!isOptionalText(style, 60) || !isOptionalText(tone, 60)) return res.status(400).json({ error: 'Invalid style or tone' })
+  if (stanzas !== undefined && stanzas !== null && !['string', 'number'].includes(typeof stanzas)) {
+    return res.status(400).json({ error: 'Invalid stanza count' })
+  }
+  if (previousLines !== undefined && previousLines !== null) {
+    // Only the last 6 lines are used below, so only those need checking.
+    if (!Array.isArray(previousLines) || !previousLines.slice(-6).every(l => typeof l === 'string' && l.length <= 600)) {
+      return res.status(400).json({ error: 'Invalid previous lines' })
+    }
+  }
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) return res.status(500).json({ error: 'API key not configured' })
 
@@ -46,7 +66,7 @@ export default async function handler(req, res) {
     'reflective': 'Tone: reflective and introspective. Use memory, time, the self. Imagery should feel quiet and contemplative.',
   }
 
-  const lineCount = style === 'sonnet' ? 14 : style === 'haiku' ? 3 : (parseInt(stanzas) || 1) * 4
+  const lineCount = style === 'sonnet' ? 14 : style === 'haiku' ? 3 : Math.min(Math.max(parseInt(stanzas) || 1, 1), 3) * 4
   const selectedStyle = styleGuides[style] || styleGuides['free-verse']
   const selectedTone = toneGuides[tone] || toneGuides['reflective']
   const previousContext = previousLines && previousLines.length > 0

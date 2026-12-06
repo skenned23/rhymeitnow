@@ -1,8 +1,13 @@
 // pages/api/find-a-word.js
+// Refuse oversized request bodies before they are read.
+export const config = { api: { bodyParser: { sizeLimit: '16kb' } } }
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-  const { query } = req.body
+  const { query } = req.body || {}
   if (!query) return res.status(400).json({ error: 'Query is required' })
+  if (typeof query !== 'string' || !query.trim()) return res.status(400).json({ error: 'Query must be text' })
+  if (query.length > 600) return res.status(400).json({ error: 'Query is too long' })
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) return res.status(500).json({ error: 'API key not configured' })
 

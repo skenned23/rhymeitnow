@@ -1,8 +1,27 @@
 // pages/api/rap.js
+// Refuse oversized request bodies before they are read.
+export const config = { api: { bodyParser: { sizeLimit: '256kb' } } }
+
+// Input checks: a value must be plain text within a sensible length, or the request is refused
+// with a 400 before any AI call is made.
+const isText = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max
+const isOptionalText = (v, max) => v === undefined || v === null || (typeof v === 'string' && v.length <= max)
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-  const { line, style, bars, previousBars, mode } = req.body
+  const { line, style, bars, previousBars, mode } = req.body || {}
   if (!line) return res.status(400).json({ error: 'Line is required' })
+  if (!isText(line, 2000)) return res.status(400).json({ error: 'Line must be text of a reasonable length' })
+  if (!isOptionalText(style, 60) || !isOptionalText(mode, 30)) return res.status(400).json({ error: 'Invalid style or mode' })
+  if (bars !== undefined && bars !== null && !['string', 'number'].includes(typeof bars)) {
+    return res.status(400).json({ error: 'Invalid bar count' })
+  }
+  if (previousBars !== undefined && previousBars !== null) {
+    // Only the last 4 bars are used below, so only those need checking.
+    if (!Array.isArray(previousBars) || !previousBars.slice(-4).every(b => typeof b === 'string' && b.length <= 600)) {
+      return res.status(400).json({ error: 'Invalid previous bars' })
+    }
+  }
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) return res.status(500).json({ error: 'API key not configured' })
   const styleGuides = {
@@ -22,7 +41,7 @@ export default async function handler(req, res) {
     'chopped-screwed': 'Chopped and screwed: slowed-down tempo, deep pitched-down vocal feel, syrupy laid-back Houston delivery, hypnotic repetition.',
     'phonk': 'Phonk: distorted 808 cowbell, Memphis horrorcore-influenced sample chops, dark lo-fi texture, aggressive but hazy delivery.',
   }
-  const barCount = parseInt(bars) || 2
+  const barCount = Math.min(Math.max(parseInt(bars) || 2, 1), 16)
   const selectedStyle = styleGuides[style] || styleGuides['trap']
   const previousContext = previousBars && previousBars.length > 0
     ? ' Previous bars: ' + previousBars.slice(-4).join(' / ')
