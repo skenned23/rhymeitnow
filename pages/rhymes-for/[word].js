@@ -249,12 +249,22 @@ export default function RhymesForWord({ word, content, existingWords }) {
           Related words to explore
         </h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '2.5rem' }}>
-          {(content.related || []).map(r => (
-            <Link key={r} href={`/rhymes-for/${r}`}
-              style={{ background: '#130f08', border: '1px solid #251e10', borderRadius: '20px', padding: '6px 14px', fontSize: '14px', color: '#7a6a4a', textDecoration: 'none', fontStyle: 'italic' }}>
-              {r}
-            </Link>
-          ))}
+          {(content.related || []).map(r => {
+            // Link only when the word has its own page; themes and phrases without a page
+            // stay visible as plain labels instead of links to a "not found" address.
+            const lower = String(r).toLowerCase()
+            const target = existingSet.has(r) ? r : (existingSet.has(lower) ? lower : null)
+            const relatedStyle = { background: '#130f08', border: '1px solid #251e10', borderRadius: '20px', padding: '6px 14px', fontSize: '14px', color: '#7a6a4a', textDecoration: 'none', fontStyle: 'italic' }
+            return target ? (
+              <Link key={r} href={`/rhymes-for/${target}`} style={relatedStyle}>
+                {r}
+              </Link>
+            ) : (
+              <span key={r} style={relatedStyle}>
+                {r}
+              </span>
+            )
+          })}
         </div>
 <div style={{ textAlign: 'center', padding: '2rem', background: '#130f08', border: '1px solid #251e10', borderRadius: '12px', marginBottom: '1.5rem' }}>
 

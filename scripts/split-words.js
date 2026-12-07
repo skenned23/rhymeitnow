@@ -18,6 +18,10 @@ const words = Object.keys(wordsContent)
 fs.rmSync(outDir, { recursive: true, force: true })
 fs.mkdirSync(wordsDir, { recursive: true })
 
+// Own keys only: a plain lookup like wordsContent['constructor'] finds a built-in JavaScript
+// property and wrongly counted "constructor" as a word that has a page.
+const hasPage = w => typeof w === 'string' && Object.prototype.hasOwnProperty.call(wordsContent, w)
+
 for (const word of words) {
   const content = wordsContent[word]
   // Same rule as before: only rhyme/related words that have their own page become links.
@@ -27,9 +31,20 @@ for (const word of words) {
     ...(content.slant || []),
     ...(content.related || []),
   ]
-  const existingWords = candidateWords.filter(w => wordsContent[w])
+  const existingWords = candidateWords.filter(hasPage)
+  // A capitalised related word (e.g. "Americana") whose lowercase page exists links straight to that page.
+  for (const r of content.related || []) {
+    const lower = typeof r === 'string' ? r.toLowerCase() : r
+    if (lower !== r && hasPage(lower) && !existingWords.includes(lower)) existingWords.push(lower)
+  }
   fs.writeFileSync(path.join(wordsDir, `${word}.json`), JSON.stringify({ content, existingWords }))
 }
 
 fs.writeFileSync(path.join(outDir, 'word-index.json'), JSON.stringify(words))
 console.log(`split-words: wrote ${words.length} word files to data/generated/`)
+
+// Blog article addresses for the sitemap: one per data/posts/*.md, the same rule /blog/[slug] uses.
+const postsDir = path.join(root, 'data', 'posts')
+const blogSlugs = fs.readdirSync(postsDir).filter(f => f.endsWith('.md')).map(f => f.replace('.md', '')).sort()
+fs.writeFileSync(path.join(outDir, 'blog-index.json'), JSON.stringify(blogSlugs))
+console.log(`split-words: listed ${blogSlugs.length} blog posts in data/generated/blog-index.json`)

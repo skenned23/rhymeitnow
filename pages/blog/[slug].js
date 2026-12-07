@@ -20,6 +20,7 @@ export async function getStaticProps({ params }) {
   const { data, content } = matter(raw);
   return {
     props: {
+      slug: params.slug,
       title: data.title || params.slug,
       date: data.date || "",
       description: data.description || "",
@@ -28,7 +29,7 @@ export async function getStaticProps({ params }) {
   };
 }
 
-export default function BlogPost({ title, date, description, content }) {
+export default function BlogPost({ slug, title, date, description, content }) {
   return (
     <>
       <Head>
@@ -36,7 +37,8 @@ export default function BlogPost({ title, date, description, content }) {
         <meta name="description" content={description} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
-        <link rel="canonical" href={`https://rhymeitnow.com/blog/${title.toLowerCase().replace(/\s+/g, '-')}`} />
+        {/* Canonical = the article's real address (its file name), not a version of its title. */}
+        <link rel="canonical" href={`https://rhymeitnow.com/blog/${slug}`} />
       </Head>
       <SiteNav />
       <div style={{ maxWidth: "760px", margin: "0 auto", padding: "2rem 1rem" }}>

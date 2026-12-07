@@ -1,5 +1,7 @@
 // Small word list made by scripts/split-words.js at build time (not the 18 MB words-content.json).
 const WORDS = require('../data/generated/word-index.json')
+// Blog article slugs (data/posts/*.md), listed by the same build script.
+const BLOG_SLUGS = require('../data/generated/blog-index.json')
 
 export default function Sitemap() {}
 
@@ -16,6 +18,11 @@ ${staticPages.map(page => `  <url>
   </url>`).join('\n')}
 ${WORDS.map(word => `  <url>
     <loc>${baseUrl}/rhymes-for/${word}</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>`).join('\n')}
+${BLOG_SLUGS.map(slug => `  <url>
+    <loc>${baseUrl}/blog/${slug}</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>`).join('\n')}
