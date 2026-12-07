@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import Link from "next/link";
+import Head from "next/head";
 import { SiteNav, SiteFooter } from "../../components/Layout";
 
 export async function getStaticProps() {
@@ -21,6 +22,9 @@ export async function getStaticProps() {
 export default function BlogIndex({ posts }) {
   return (
     <>
+      <Head>
+        <link rel="canonical" href="https://rhymeitnow.com/blog" />
+      </Head>
       <SiteNav />
       <div style={{ maxWidth: "800px", margin: "0 auto", padding: "2rem 1rem" }}>
         <h1 style={{ fontSize: "2rem", fontWeight: "700", marginBottom: "0.5rem" }}>

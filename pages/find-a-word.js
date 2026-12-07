@@ -102,6 +102,7 @@ export default function FindAWord() {
       <Head>
         <title>Find a Word — RhymeItNow</title>
         <meta name="description" content="Describe any concept, feeling, or idea and instantly find the perfect word. AI-powered word finder for writers, poets, and songwriters." />
+        <link rel="canonical" href="https://rhymeitnow.com/find-a-word" />
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
       </Head>
 

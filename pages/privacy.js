@@ -7,6 +7,7 @@ export default function Privacy() {
       <Head>
         <title>Privacy Policy — RhymeItNow</title>
         <meta name="description" content="Privacy policy for RhymeItNow.com" />
+        <link rel="canonical" href="https://rhymeitnow.com/privacy" />
       </Head>
       <SiteNav />
       <main style={{ maxWidth: '680px', margin: '0 auto', padding: '3rem 1.5rem', fontSize: '0.95rem', lineHeight: '1.8', color: '#8a7a5a' }}>

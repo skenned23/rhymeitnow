@@ -2,6 +2,9 @@
 const WORDS = require('../data/generated/word-index.json')
 // Blog article slugs (data/posts/*.md), listed by the same build script.
 const BLOG_SLUGS = require('../data/generated/blog-index.json')
+// Other indexable pages, appended after the original entries so those stay byte-identical.
+// /privacy and /terms are deliberately left out: indexable and linked from every page, but not search landing pages.
+const MORE_PAGES = ['/blog', '/find-a-word', '/songwriting-rhymes-for-love', '/songwriting-rhymes-for-fire', '/songwriting-rhymes-for-night']
 
 export default function Sitemap() {}
 
@@ -25,6 +28,11 @@ ${BLOG_SLUGS.map(slug => `  <url>
     <loc>${baseUrl}/blog/${slug}</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>`).join('\n')}
+${MORE_PAGES.map(page => `  <url>
+    <loc>${baseUrl}${page}</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>`).join('\n')}
 </urlset>`
 
