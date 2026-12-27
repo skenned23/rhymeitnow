@@ -23,6 +23,8 @@ export default function BlogIndex({ posts }) {
   return (
     <>
       <Head>
+        <title>Songwriting Tips, Rhyme Guides &amp; Freestyle Practice | RhymeItNow</title>
+        <meta name="description" content="Explore rhyme lists, tips for writing verses and practical freestyle exercises. Learn how to turn a rap idea into a song." />
         <link rel="canonical" href="https://rhymeitnow.com/blog" />
       </Head>
       <SiteNav />

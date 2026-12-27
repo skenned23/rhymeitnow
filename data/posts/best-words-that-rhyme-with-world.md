@@ -1,5 +1,6 @@
 ---
 title: "Best Words That Rhyme With World — For Songwriters & Rappers"
+description: "Compare exact rhymes for world, such as curled and hurled, with looser alternatives for rap verses, songs and poems."
 date: "2026-05-21"
 image: "https://zsxkvszxbhpwnvzxdydv.supabase.co/storage/v1/object/public/generated-images/kie/a9c5b29f-6a50-41b0-8bdb-7a5f07c9add5/slot-0-1779396781630.png"
 ---

@@ -24,7 +24,9 @@ export async function getStaticProps({ params }) {
       title: data.title || params.slug,
       date: data.date || "",
       description: data.description || "",
-      content,
+      // The page already renders the frontmatter title as its H1.
+      content: content.replace(/^# ([^\n]+)(?:\n|$)/, (line, heading) =>
+        heading.trim() === data.title ? "" : line),
     },
   };
 }
@@ -33,7 +35,7 @@ export default function BlogPost({ slug, title, date, description, content }) {
   return (
     <>
       <Head>
-        <title>{title} | RhymeItNow</title>
+        <title>{title + " | RhymeItNow"}</title>
         <meta name="description" content={description} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
