@@ -12,16 +12,14 @@ const HIGH_TRAFFIC = ['gold', 'war', 'peace', 'stars', 'road', 'broken', 'hot', 
 
 const SYSTEM_PROMPT = `You are a rhyme content expert generating structured JSON for an SEO rhyming dictionary site called RhymeItNow. 
 
+Leave famous_uses empty. Do not cite songs, artists, poems or other works in any field. Do not quote lyrics or attribute examples.
+
 For each word, generate a JSON object with this exact structure (no markdown, no explanation, just valid JSON starting with a comma and the key):
 
 ,
   "word": {
     "intro": "2-3 sentence intro about the word's use in songwriting/poetry. Mention the rhyme family, genres it appears in, and emotional weight.",
-    "famous_uses": [
-      { "context": "Song title — Artist", "note": "How this artist used the word and what rhyme technique they employed." },
-      { "context": "Song title — Artist", "note": "..." },
-      { "context": "Song title — Artist", "note": "..." }
-    ],
+    "famous_uses": [],
     "faq": [
       { "q": "What rhymes perfectly with WORD?", "a": "List 10-15 perfect rhymes with brief explanation of their use." },
       { "q": "What are near rhymes for WORD?", "a": "List 8-10 near rhymes with explanation." },
@@ -29,7 +27,7 @@ For each word, generate a JSON object with this exact structure (no markdown, no
       { "q": "How do you use WORD in a rap song?", "a": "Practical advice for rappers using this word." },
       { "q": "What is the best rhyme scheme for WORD in poetry?", "a": "Advice on rhyme schemes that work well with this word." }
     ],
-    "pro_tip": "One paragraph of advanced, specific advice for songwriters or poets using this word. Include an example lyric snippet.",
+    "pro_tip": "One paragraph of advanced, specific advice for songwriters or poets using this word.",
     "related": ["tag1", "tag2", "tag3", "tag4", "tag5", "tag6", "tag7", "tag8"],
     "seo_benefit": "short 4-6 word benefit phrase for this word — e.g. 'for Ballads & Heartbreak Songs' or 'for Rap & Intense Verse' or 'for Country & Folk Lyrics'"
   }

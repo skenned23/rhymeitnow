@@ -15,6 +15,33 @@ const wordsDir = path.join(outDir, 'words')
 const wordsContent = JSON.parse(fs.readFileSync(src, 'utf-8'))
 const words = Object.keys(wordsContent)
 
+// Only the reviewed claim at this headword may be held. Never hide a replacement by position.
+const holds = require('../data/reference-holds.json')
+const { createHash } = require('node:crypto')
+// Pin the existing nonempty lists, including their word, order and full records.
+// New words may omit the field or use []. Changes require a source review and a new pin.
+const referenceLists = []
+for (const word of [...words].sort()) {
+  const refs = wordsContent[word].famous_uses
+  if (refs === undefined) continue
+  if (!Array.isArray(refs)) throw new Error('Invalid reference list for ' + word)
+  if (refs.length) referenceLists.push([word, refs])
+}
+const approved = '5c9fb75d28608af9240eb0c66d5e7b89245d7b04a0ce99aa1bccd62bc78a8ac8'
+if (createHash('sha256').update(JSON.stringify(referenceLists)).digest('hex') !== approved) {
+  throw new Error('Unreviewed reference change. Check sources before updating the approved digest.')
+}
+
+for (const [word, digest] of Object.entries(holds)) {
+  const entry = wordsContent[word]
+  const retained = entry.famous_uses.filter(({context, note}) =>
+    createHash('sha256').update(JSON.stringify([context, note || ''])).digest('hex') !== digest)
+  if (retained.length !== entry.famous_uses.length - 1) {
+    throw new Error('Review outdated source hold for ' + word)
+  }
+  entry.famous_uses = retained
+}
+
 fs.rmSync(outDir, { recursive: true, force: true })
 fs.mkdirSync(wordsDir, { recursive: true })
 

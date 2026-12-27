@@ -8,6 +8,23 @@ export default async function handler(req, res) {
   const { content } = req.body
   if (!content) return res.status(400).json({ error: 'No content provided' })
 
+  const sanitized = content.trim()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\u2013|\u2014/g, '-')
+    .replace(/[^\x00-\x7F]/g, '')
+  // Check exactly the normalized fragment that would be appended, before network access.
+  try {
+    const entries = Object.values(JSON.parse('{' + sanitized.replace(/^,/, '') + '}'))
+    if (!sanitized.startsWith(',') || !entries.length || entries.some(entry =>
+      !entry || typeof entry !== 'object' || Array.isArray(entry) ||
+      ('famous_uses' in entry && (!Array.isArray(entry.famous_uses) || entry.famous_uses.length)))) {
+      return res.status(400).json({ error: 'Only new entries without references are allowed' })
+    }
+  } catch {
+    return res.status(400).json({ error: 'Invalid dictionary fragment' })
+  }
+
   const GITHUB_TOKEN = process.env.GITHUB_TOKEN
   const REPO = 'skenned23/rhymeitnow'
   const FILE_PATH = 'data/words-content.json'
@@ -38,13 +55,7 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Could not find closing brace in words-content.json' })
     }
 
-    const sanitized = content.trim()
-  .replace(/[\u2018\u2019]/g, "'")
-  .replace(/[\u201C\u201D]/g, '"')
-  .replace(/\u2013|\u2014/g, '-')
-  .replace(/[^\x00-\x7F]/g, '')
-
-const newContent = trimmed.slice(0, lastBrace) + sanitized + '\n}'
+    const newContent = trimmed.slice(0, lastBrace) + sanitized + '\n}'
 
     // 4. Commit updated file
     const updateRes = await fetch(`${BASE}/contents/${FILE_PATH}`, {

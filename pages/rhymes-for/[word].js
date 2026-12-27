@@ -221,17 +221,21 @@ export default function RhymesForWord({ word, content, existingWords }) {
           )}
         </div>
 
-        <h2 style={{ fontSize: '1.3rem', marginBottom: '1rem', color: '#f0e4c8', fontWeight: '700' }}>
-          Famous uses of "{word}" in music and poetry
-        </h2>
-        <div style={{ display: 'grid', gap: '10px', marginBottom: '2.5rem' }}>
-          {(content.famous_uses || []).map((use, i) => (
-            <div key={i} style={{ background: '#130f08', borderRadius: '8px', padding: '1rem 1.25rem', borderLeft: '3px solid #c8a86a' }}>
-              <div style={{ fontSize: '13px', fontWeight: '700', color: '#c8a86a', marginBottom: '4px' }}>{use.context}</div>
-              <div style={{ fontSize: '14px', color: '#7a6a4a', lineHeight: '1.6' }}>{use.note}</div>
+        {content.famous_uses?.length > 0 && (
+          <>
+            <h2 style={{ fontSize: '1.3rem', marginBottom: '1rem', color: '#f0e4c8', fontWeight: '700' }}>
+              Famous uses of "{word}" in music and poetry
+            </h2>
+            <div style={{ display: 'grid', gap: '10px', marginBottom: '2.5rem' }}>
+              {(content.famous_uses || []).map((use, i) => (
+                <div key={i} style={{ background: '#130f08', borderRadius: '8px', padding: '1rem 1.25rem', borderLeft: '3px solid #c8a86a' }}>
+                  <div style={{ fontSize: '13px', fontWeight: '700', color: '#c8a86a', marginBottom: '4px' }}>{use.context}</div>
+                  <div style={{ fontSize: '14px', color: '#7a6a4a', lineHeight: '1.6' }}>{use.note}</div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </>
+        )}
 
         <h2 style={{ fontSize: '1.3rem', marginBottom: '1rem', color: '#f0e4c8', fontWeight: '700' }}>
           Frequently asked questions
