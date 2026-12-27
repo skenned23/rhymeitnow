@@ -1,6 +1,7 @@
 // pages/freestyle.js
 import { useState, useEffect, useRef } from 'react'
 import Head from 'next/head'
+import practice from '../styles/FreestylePractice.module.css'
 import Link from 'next/link'
 import { SiteNav, SiteFooter } from '../components/Layout'
 
@@ -48,6 +49,144 @@ const RANDOM_OBJECTS = [
 const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5)
 
 const getRandomObjects = (count = 3) => shuffle(RANDOM_OBJECTS).slice(0, count)
+
+const DRAFT_KEY = 'rin.freestyle.draft.v1'
+
+function PracticeRound() {
+  const [prompts, setPrompts] = useState([])
+  const [deadline, setDeadline] = useState(null)
+  const [seconds, setSeconds] = useState(60)
+  const [line, setLine] = useState('')
+  const [saved, setSaved] = useState(null)
+  const [notice, setNotice] = useState('')
+  const [memoryOnly, setMemoryOnly] = useState(false)
+  const field = useRef(null)
+  // Per-mount event stubs only. No text, identifiers, storage or analytics.
+  const events = useRef({ starts: 0, completions: 0, saves: 0, repeats: 0 })
+  const finished = seconds === 0
+  const running = deadline !== null
+  const unchanged = saved && saved.line === line && saved.prompts === prompts
+
+  useEffect(() => {
+    try {
+      const draft = JSON.parse(localStorage.getItem(DRAFT_KEY))
+      if (typeof draft?.line === 'string' && Array.isArray(draft.prompts) &&
+          draft.prompts.length === 3 && draft.prompts.every(p => typeof p === 'string')) {
+        setSaved(draft)
+      }
+    } catch {
+      setMemoryOnly(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!deadline) return
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      setSeconds(left)
+      if (!left) {
+        clearInterval(timer)
+        setDeadline(null)
+        events.current.completions++
+      }
+    }
+    const timer = setInterval(tick, 250)
+    return () => clearInterval(timer)
+  }, [deadline])
+
+  function start() {
+    if (running || (line.trim() && !unchanged && !window.confirm('Discard your unsaved line and start another round?'))) return
+    if (finished) events.current.repeats++
+    events.current.starts++
+    setPrompts(getRandomObjects(3))
+    setLine('')
+    setNotice('')
+    setSeconds(60)
+    setDeadline(Date.now() + 60000)
+  }
+
+  function save() {
+    if (saved && !window.confirm('Replace the saved draft and its three prompts?')) return
+    const draft = { line, prompts }
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+      setMemoryOnly(false)
+      setNotice('Draft saved in this browser.')
+    } catch {
+      setMemoryOnly(true)
+      setNotice('Draft kept in this tab only. Copy it before leaving. Any older browser copy may remain.')
+    }
+    setSaved(draft)
+    events.current.saves++
+  }
+
+  function remove() {
+    if (!window.confirm('Delete the saved draft?')) return
+    try {
+      localStorage.removeItem(DRAFT_KEY)
+      setNotice('Draft deleted.')
+    } catch {
+      setNotice('Tab copy cleared. Browser storage is unavailable. Check site data for any older copy.')
+    }
+    if (unchanged) setLine('')
+    setSaved(null)
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(line)
+      setNotice('Line copied.')
+    } catch {
+      field.current.focus()
+      field.current.select()
+      setNotice('Text selected. Use your device’s Copy command.')
+    }
+  }
+
+  return (
+    <section className={practice.panel} aria-labelledby="practice-title">
+      <div className={practice.header}>
+        <div>
+          <div className={practice.label}>Solo practice</div>
+          <h2 id="practice-title">Three words. One minute.</h2>
+        </div>
+        <span className={practice.clock} role="timer" aria-label="Time remaining">
+          {seconds === 60 ? '1:00' : '0:' + String(seconds).padStart(2, '0')}
+        </span>
+      </div>
+      <div className={practice.track} aria-hidden="true"><div style={{ width: (seconds / 60) * 100 + '%' }} /></div>
+      <p role="status">{finished ? 'Time’s up. Keep editing or save your line.' : running
+        ? 'Work all three prompts into your verse.' : 'Freestyle out loud or write a line. No microphone or AI needed.'}</p>
+      {prompts.length > 0 && <>
+        <ul className={practice.prompts}>{prompts.map(p => <li key={p}>{p}</li>)}</ul>
+        <label htmlFor="practice-line">Your lyrics</label>
+        <textarea id="practice-line" ref={field} rows={3} spellCheck={false} autoComplete="off"
+          placeholder="Write your best line here…" value={line}
+          onChange={e => { setLine(e.target.value); setNotice('') }} />
+      </>}
+      <div className={practice.actions}>
+        {!running && <button className={practice.primary} onClick={start}>
+          {finished ? 'Another round' : 'Practice for 60 seconds'}
+        </button>}
+        {prompts.length > 0 && <>
+          <button disabled={!line.trim() || unchanged} onClick={save}>
+            {unchanged ? 'Saved' : saved ? 'Replace draft' : 'Save draft'}
+          </button>
+          <button disabled={!line.trim()} onClick={copy}>Copy</button>
+        </>}
+      </div>
+      <div role="status">{notice}</div>
+      {saved && <div className={practice.saved}>
+        <div className={practice.label}>Saved draft</div>
+        <p>{saved.prompts.join(' · ')}</p>
+        <blockquote>{saved.line}</blockquote>
+        <button onClick={remove}>Delete draft</button>
+      </div>}
+      <small>{memoryOnly ? 'Storage unavailable. A draft kept in this tab is lost on reload.'
+        : 'Save keeps one draft and its prompts in this browser on this device. Clearing site data erases it. Unsaved lines disappear on reload.'}</small>
+    </section>
+  )
+}
 
 export default function Freestyle() {
   const [objects, setObjects] = useState([])
@@ -192,10 +331,10 @@ export default function Freestyle() {
     card: { background: '#120e08', border: '1px solid #251e10', borderRadius: '12px', padding: '1.5rem', marginBottom: '1.25rem' },
     cardLabel: { fontSize: '11px', letterSpacing: '3px', color: '#c8a86a', textTransform: 'uppercase', marginBottom: '0.75rem', display: 'block' },
     objectsGrid: { display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '1rem' },
-    objectTag: { background: '#1e1a0e', border: '1px solid #3a2e1a', borderRadius: '20px', padding: '6px 12px', fontSize: '13px', color: '#c8b890', display: 'flex', alignItems: 'center', gap: '6px', fontStyle: 'italic' },
+    objectTag: { maxWidth: '100%', overflowWrap: 'anywhere', background: '#1e1a0e', border: '1px solid #3a2e1a', borderRadius: '20px', padding: '6px 12px', fontSize: '13px', color: '#c8b890', display: 'flex', alignItems: 'center', gap: '6px', fontStyle: 'italic' },
     removeBtn: { background: 'none', border: 'none', color: '#5a4e38', cursor: 'pointer', fontSize: '14px', padding: '0', lineHeight: '1' },
     addRow: { display: 'flex', gap: '8px' },
-    input: { flex: 1, padding: '0.65rem 1rem', fontSize: '0.9rem', background: '#1a1510', border: '1px solid #3a2e1a', borderRadius: '8px', color: '#f0e4c8', fontFamily: 'Georgia, serif', outline: 'none' },
+    input: { flex: 1, minWidth: 0, padding: '0.65rem 1rem', fontSize: '0.9rem', background: '#1a1510', border: '1px solid #3a2e1a', borderRadius: '8px', color: '#f0e4c8', fontFamily: 'Georgia, serif', outline: 'none' },
     addBtn: { padding: '0.65rem 1.25rem', background: '#1e1a0e', color: '#c8a86a', border: '1px solid #3a2e1a', borderRadius: '8px', fontSize: '13px', cursor: 'pointer', fontFamily: 'Georgia, serif', whiteSpace: 'nowrap' },
     shuffleBtn: { width: '100%', padding: '0.75rem', background: 'transparent', color: '#7a6a4a', border: '1px solid #251e10', borderRadius: '8px', fontSize: '13px', cursor: 'pointer', fontFamily: 'Georgia, serif', marginTop: '0.75rem', letterSpacing: '1px' },
     stylesRow: { display: 'flex', flexWrap: 'wrap', gap: '8px' },
@@ -204,7 +343,7 @@ export default function Freestyle() {
       background: active ? '#c8a86a' : '#1a1510', color: active ? '#0e0c08' : '#7a6a4a',
       border: active ? 'none' : '1px solid #2a2010', fontWeight: active ? '700' : '400',
     }),
-    barsRow: { display: 'flex', gap: '8px' },
+    barsRow: { display: 'flex', flexWrap: 'wrap', gap: '8px' },
     barBtn: (active) => ({
       flex: 1, padding: '0.6rem', fontSize: '13px', borderRadius: '8px', cursor: 'pointer', fontFamily: 'Georgia, serif', textAlign: 'center',
       background: active ? '#c8a86a' : '#1a1510', color: active ? '#0e0c08' : '#7a6a4a',
@@ -299,6 +438,8 @@ export default function Freestyle() {
           <h1 style={s.h1}>Rap About Anything</h1>
           <p style={s.sub}>Throw any objects at the AI — watch it build fire bars instantly.<br />Perfect for TikTok challenges, practice, and pure fun.</p>
         </div>
+
+        <PracticeRound />
 
         {/* Objects */}
         <div style={s.card}>

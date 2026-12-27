@@ -1,0 +1,60 @@
+.panel {
+  background: linear-gradient(125deg, #191309, #120e08 65%);
+  border: 1px solid #604a26;
+  border-radius: 12px;
+  padding: clamp(16px, 4vw, 24px);
+  margin-bottom: 1.25rem;
+  color: #f0e4c8;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.header, .actions, .prompts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.header { justify-content: space-between; flex-wrap: nowrap; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #c8a86a; }
+.panel h2 { font-size: clamp(19px, 4.5vw, 26px); line-height: 1.15; margin-top: 5px; }
+.clock { flex: none; white-space: nowrap; color: #e2bd77; font: 600 clamp(26px, 6vw, 36px) Georgia, serif; font-variant-numeric: tabular-nums; }
+.track { margin: 16px 0; background: #372a17; height: 3px; }
+.track div { height: 100%; background: #c8a86a; }
+.panel p, .panel [role=status] { font-size: 15px; color: #d6c5a4; }
+.prompts { list-style: none; margin: 14px 0; }
+.prompts li { border: 1px solid #594426; background: #271e0f; border-radius: 20px; padding: 5px 12px; font-style: italic; }
+.panel textarea {
+  width: 100%;
+  display: block;
+  resize: vertical;
+  margin: 6px 0;
+  border: 1px solid #695230;
+  background: #0e0b06;
+  border-radius: 8px;
+  font: 16px/1.5 Georgia, serif;
+  padding: 12px;
+  color: inherit;
+}
+.panel textarea::placeholder { color: #aa9b80; }
+.panel :focus-visible { outline: 2px solid #e2bd77; outline-offset: 3px; }
+.actions { margin: 14px 0; }
+.panel button {
+  font: bold 15px Georgia, serif;
+  min-height: 44px;
+  padding: 10px 16px;
+  color: #e3c994;
+  background: #211909;
+  border: 1px solid #745930;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.panel .primary { color: #140f07; background: #c8a86a; border-color: #c8a86a; }
+.panel button:disabled { opacity: .6; cursor: default; }
+.panel button:enabled:hover { filter: brightness(1.15); }
+.panel small { display: block; margin-top: 12px; color: #b9a98c; font-size: 13px; }
+.saved { margin-top: 14px; border-top: 1px solid #44351d; padding-top: 14px; }
+.saved blockquote { white-space: pre-wrap; margin: 8px 0 12px; }
+@media (max-width: 480px) {
+  .panel .primary { width: 100%; }
+  .panel button { flex-grow: 1; }
+}
