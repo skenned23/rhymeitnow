@@ -36,14 +36,19 @@ if (createHash('sha256').update(JSON.stringify(referenceLists)).digest('hex') !=
   throw new Error('Unreviewed reference change. Check sources before updating the approved digest.')
 }
 
-for (const [word, digest] of Object.entries(holds)) {
+// Keep existing single holds and check every additional hold independently.
+for (const [word, value] of Object.entries(holds)) {
   const entry = wordsContent[word]
-  const retained = entry.famous_uses.filter(({context, note}) =>
-    createHash('sha256').update(JSON.stringify([context, note || ''])).digest('hex') !== digest)
-  if (retained.length !== entry.famous_uses.length - 1) {
-    throw new Error('Review outdated source hold for ' + word)
+  const digests = Array.isArray(value) ? value : [value]
+  if (!entry || !digests.length) throw new Error('Review invalid source holds for ' + word)
+  for (const digest of digests) {
+    const retained = entry.famous_uses.filter(({context, note}) =>
+      createHash('sha256').update(JSON.stringify([context, note || ''])).digest('hex') !== digest)
+    if (retained.length !== entry.famous_uses.length - 1) {
+      throw new Error('Review outdated source hold for ' + word)
+    }
+    entry.famous_uses = retained
   }
-  entry.famous_uses = retained
 }
 
 fs.rmSync(outDir, { recursive: true, force: true })
