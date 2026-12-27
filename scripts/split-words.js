@@ -14,6 +14,10 @@ const wordsDir = path.join(outDir, 'words')
 
 const wordsContent = JSON.parse(fs.readFileSync(src, 'utf-8'))
 const words = Object.keys(wordsContent)
+const pronunciationReview = require('../data/pronunciation-review.json')
+for (const word of Object.keys(pronunciationReview)) {
+  if (!Object.hasOwn(wordsContent, word)) throw new Error('Missing reviewed headword: ' + word)
+}
 
 // Only the reviewed claim at this headword may be held. Never hide a replacement by position.
 const holds = require('../data/reference-holds.json')
@@ -62,11 +66,31 @@ for (const word of words) {
       return true
     })
   }
+  // Apply only reviewed moves to the deduplicated, reference-filtered record.
+  if (Object.hasOwn(pronunciationReview, word)) {
+    const review = pronunciationReview[word]
+    for (const [term, from, to] of review.moves) {
+      const index = content[from].indexOf(term)
+      const target = content[to] ??= []
+      if (index < 0 || target.includes(term)) {
+        throw new Error('Stale pronunciation decision: ' + word + ' / ' + term)
+      }
+      content[from].splice(index, 1)
+      target.push(term)
+    }
+    if (review.displayNames) content.displayNames = review.displayNames
+    if (review.intro) content.intro = review.intro
+    if (review.pro_tip) content.pro_tip = review.pro_tip
+    content.faq = content.faq.map((item, i) =>
+      review.answers[i] ? { ...item, a: review.answers[i] } : item)
+  }
   // Same rule as before: only rhyme/related words that have their own page become links.
   const candidateWords = [
     ...(content.perfect || []),
     ...(content.near || []),
     ...(content.slant || []),
+    ...(content.variants || []),
+    ...(content.homophones || []),
     ...(content.related || []),
   ]
   const existingWords = candidateWords.filter(hasPage)

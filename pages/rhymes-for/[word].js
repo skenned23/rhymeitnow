@@ -51,6 +51,13 @@ const CATEGORIES = [
   { key: 'slant', label: 'Slant Rhymes', accent: '#8dba8a' },
 ]
 
+// Additional labels are confined to the reviewed static lists.
+const STATIC_CATEGORIES = [
+  ...CATEGORIES,
+  { key: 'variants', label: 'Depends on pronunciation', accent: '#d6b87c' },
+  { key: 'homophones', label: 'Homophones (same sound)', accent: '#d6b87c' },
+]
+
 export default function RhymesForWord({ word, content, existingWords }) {
   const [results, setResults] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -143,22 +150,23 @@ export default function RhymesForWord({ word, content, existingWords }) {
             What Rhymes With "{word}"?
             </h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-              {CATEGORIES.map(cat => (
+              {STATIC_CATEGORIES.map(cat => (
                 (content[cat.key]?.length > 0) && (
                   <div key={cat.key} style={{ background: '#130f08', borderRadius: '10px', padding: '1.25rem', borderTop: `3px solid ${cat.accent}` }}>
                     <div style={{ fontSize: '11px', letterSpacing: '2px', color: cat.accent, textTransform: 'uppercase', marginBottom: '0.75rem' }}>{cat.label}</div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                      {content[cat.key].map(w => (
-                        existingSet.has(w) ? (
+                      {content[cat.key].map(w => {
+                        const label = content.displayNames?.[w] ?? w
+                        return existingSet.has(w) ? (
                           <Link key={w} href={`/rhymes-for/${w}`} style={chipStyle(false, cat.accent)}>
-                            {w}
+                            {label}
                           </Link>
                         ) : (
-                          <button key={w} onClick={() => copyWord(w)} style={chipStyle(copied === w, cat.accent)}>
-                            {copied === w ? '✓' : w}
+                          <button key={w} onClick={() => copyWord(label)} style={chipStyle(copied === label, cat.accent)}>
+                            {copied === label ? '✓' : label}
                           </button>
                         )
-                      ))}
+                      })}
                     </div>
                   </div>
                 )
