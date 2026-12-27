@@ -23,7 +23,18 @@ fs.mkdirSync(wordsDir, { recursive: true })
 const hasPage = w => typeof w === 'string' && Object.prototype.hasOwnProperty.call(wordsContent, w)
 
 for (const word of words) {
-  const content = wordsContent[word]
+  const content = { ...wordsContent[word] }
+  // Retain the first display spelling and category. Never rank or infer sounds here.
+  const seen = new Set([word])
+  for (const group of ['perfect', 'near', 'slant']) {
+    if (!content[group]) continue
+    content[group] = content[group].filter(item => {
+      const key = item.trim().toLowerCase()
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+  }
   // Same rule as before: only rhyme/related words that have their own page become links.
   const candidateWords = [
     ...(content.perfect || []),

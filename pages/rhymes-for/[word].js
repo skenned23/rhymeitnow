@@ -103,7 +103,7 @@ export default function RhymesForWord({ word, content, existingWords }) {
   return (
     <>
       <Head>
-        <title>Words That Rhyme With {word} | {content.seo_benefit || 'Perfect, Near & Slant Rhymes'} | RhymeItNow</title>
+        <title>{`Words That Rhyme With ${word} | ${content.seo_benefit || 'Perfect, Near & Slant Rhymes'} | RhymeItNow`}</title>
         <meta name="description" content={content.intro ? content.intro.slice(0, 155) + '…' : `Find perfect, near & slant rhymes for "${word}". Free rhyme finder for songwriters and poets.`} />
         <meta property="og:title" content={`Rhymes for "${word}" | RhymeItNow`} />
         <meta property="og:description" content={content.intro} />
@@ -180,7 +180,7 @@ export default function RhymesForWord({ word, content, existingWords }) {
                   onChange={e => setInputWord(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && findRhymes(inputWord || word)}
                   placeholder={word}
-                  style={{ flex: 1, padding: '0.75rem 1rem', fontSize: '1rem', background: '#1a1510', border: '1px solid #3a2e1a', borderRadius: '8px', color: '#f0e4c8', fontFamily: 'Georgia, serif' }}
+                  style={{ flex: 1, minWidth: 0, padding: '0.75rem 1rem', fontSize: '1rem', background: '#1a1510', border: '1px solid #3a2e1a', borderRadius: '8px', color: '#f0e4c8', fontFamily: 'Georgia, serif' }}
                 />
                 <button onClick={() => findRhymes(inputWord || word)}
                   style={{ padding: '0.75rem 1.25rem', background: '#c8a86a', color: '#0e0c08', border: 'none', borderRadius: '8px', fontSize: '0.9rem', fontWeight: '700', cursor: 'pointer', fontFamily: 'Georgia, serif', whiteSpace: 'nowrap' }}>
